@@ -134,6 +134,8 @@ Goal: add the governance and compliance layer. Map to SOC 2 Trust Services Crite
 
 ## Repo Structure
 
+This is the end-state layout. The repo starts small and grows phase by phase, so each folder appears on the day it is first needed.
+
 ```
 build-secure-ai-agents/
 ├── agent/
