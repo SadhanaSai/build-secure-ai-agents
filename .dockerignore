@@ -1,0 +1,11 @@
+# Keep secrets, local envs, and git history out of the image
+.env
+.env.*
+.venv/
+.git/
+.claude/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+tests/
