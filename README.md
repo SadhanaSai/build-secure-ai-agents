@@ -8,6 +8,31 @@ The repo uses tagged releases per phase (phase1.0, phase2.0, etc.). Each tag is 
 
 **What you get at the end:** a deployable AI security agent with prompt injection defenses, adversarial ML protections, runtime guardrails, an AI safety evaluation report, PII masking, and a SOC 2-aligned audit log.
 
+## Roadmap at a Glance
+
+Each phase takes the output of the phase before it and passes it on. Phase 1 builds the agent, Phase 2 breaks it, Phase 3 fixes what broke, Phase 4 measures how safe the result is, and Phase 5 documents and governs it.
+
+| Phase | Days | Theme | Main deliverable | Done when | Tag |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 1-20 | Build | Working agent behind an HTTP API, with memory and metrics | A real security task runs end-to-end through `make up` | `phase1.0` |
+| 2 | 21-40 | Attack | `docs/red-team-report.md` + reproducible attack scripts in `evals/red_team/` | Every finding has a severity and a script that reproduces it | `phase2.0` |
+| 3 | 41-60 | Harden | Guardrails, auth, Vault secrets, audit log, anomaly alerts | The Phase 2 attack suite runs in CI and every finding is mitigated or accepted with a reason | `phase3.0` |
+| 4 | 61-80 | Evaluate | `docs/safety-report.md` + eval scripts in `evals/safety/` | Every failure mode maps to a control or a documented gap | `phase4.0` |
+| 5 | 81-100 | Govern | `docs/compliance-map.md`, policies, IR playbook, capstone report | Attack suite + compliance checklist pass end-to-end on the final build | `phase5.0` |
+
+## Current Status
+
+**Phase 1, Days 1-2: repo scaffold.**
+
+- [x] Project layout, `pyproject.toml`, ruff + pytest tooling
+- [x] FastAPI app with a `/health` endpoint and a test for it
+- [x] Makefile targets: `install`, `test`, `lint`, `run`, `up`, `down`
+- [x] Dockerfile and Docker Compose (API service, localhost-only port, healthcheck)
+- [x] GitHub Actions CI with least-privilege permissions (lint + test)
+- [ ] Next up (Days 3-4): LangGraph agent skeleton with planner + executor nodes and a state schema
+
+This section is updated as each day's work lands on `main`.
+
 ## The Project
 
 You build a **SecureLab Agent**: an agentic AI system that takes a natural language security task and executes it using tools, memory, and an LLM backbone. Example tasks: "scan this repo for hardcoded secrets," "summarize the top 5 CVEs for this package," "check this Docker config for misconfigurations."
@@ -132,6 +157,36 @@ Goal: add the governance and compliance layer. Map to SOC 2 Trust Services Crite
 
 **BIP moment:** Day 100 post — "I spent 100 days building, breaking, and hardening an AI security agent. Here is everything I learned."
 
+## How the Work Is Run
+
+**Daily loop**
+
+1. Pick the next unchecked task from the current phase table.
+2. Work on a short-lived branch (`day-03-agent-skeleton`), not directly on `main`.
+3. Add or update tests for the new behavior.
+4. Run `make lint` and `make test` locally, then open a pull request so CI checks it too.
+5. Merge, then update the **Current Status** section.
+
+**Definition of done for a task**
+
+- The code runs with `make run` or `make up`.
+- Tests cover the new behavior, and CI passes.
+- No secrets in code or commits. Credentials go in `.env` (from `.env.example`), and later in Vault.
+- Any new security finding or design decision is noted in the phase doc in `docs/`.
+
+**Definition of done for a phase**
+
+- Every task in the phase table is complete, or moved to a later phase with a short note saying why.
+- The phase's "Done when" check from the Roadmap at a Glance table passes.
+- The retrospective is written in `docs/phaseN.md`.
+- The `phaseN.0` tag is cut from a green `main` and pushed.
+
+**Phase handoffs**
+
+- Phase 2 findings become the Phase 3 backlog. Each finding gets an ID (for example `RT-01`) that the fix references.
+- Phase 2 attack scripts become a regression suite that Phase 3 adds to CI, so a fixed attack stays fixed.
+- Phase 4 failure modes and Phase 3 controls feed the Phase 5 SOC 2 and governance mapping.
+
 ## Repo Structure
 
 This is the end-state layout. The repo starts small and grows phase by phase, so each folder appears on the day it is first needed.
@@ -194,6 +249,19 @@ git checkout phase1.0   # or phase2.0, phase3.0, ...
 ```bash
 make up   # spins up agent, API, PostgreSQL, Prometheus, Grafana
 ```
+
+**Local development (no Docker):**
+
+```bash
+cp .env.example .env   # then fill in ANTHROPIC_API_KEY
+make install           # create .venv and install dependencies (Python 3.12)
+make test              # run the test suite
+make lint              # ruff lint + format check
+make run               # start the API at http://127.0.0.1:8000
+curl http://127.0.0.1:8000/health
+```
+
+To stop the Docker stack, run `make down`. Right now Compose runs only the API service. PostgreSQL, Prometheus, and Grafana are added on the Phase 1 days that need them.
 
 **Tagged release convention:** cut a tag at the end of every phase. The tag is the checkpoint followers check out to run the same code.
 
