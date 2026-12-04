@@ -1,14 +1,26 @@
 """Runtime configuration loaded from environment variables (and .env in dev).
 
-All settings are prefixed SECURELAB_ except the Anthropic key, which uses the
-SDK's standard name so the same .env works with other tooling.
+The agent works with any LLM backend:
+  - anthropic: Claude API (needs an API key)
+  - openai:    OpenAI or any OpenAI-compatible server (LM Studio, vLLM, ...)
+  - ollama:    local models via Ollama, no key needed
+  - mlx:       local models on Apple Silicon via `mlx_lm.server`, no key needed
 """
 
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+Provider = Literal["anthropic", "openai", "ollama", "mlx"]
+
+# Default endpoints. Ollama and MLX expose OpenAI-compatible APIs locally.
+DEFAULT_BASE_URLS: dict[str, str] = {
+    "openai": "https://api.openai.com/v1",
+    "ollama": "http://localhost:11434/v1",
+    "mlx": "http://localhost:8080/v1",
+}
 
 
 class Settings(BaseSettings):
@@ -19,17 +31,23 @@ class Settings(BaseSettings):
     )
 
     env: Literal["dev", "test", "prod"] = "dev"
-    model: str = "claude-sonnet-5-5"
-
+    provider: Provider = "ollama"
+    model: str
+    # Override the default endpoint, e.g. a remote server or host.docker.internal
+    base_url: str | None = None
     # SecretStr keeps the key out of repr(), logs, and tracebacks.
-    anthropic_api_key: SecretStr = Field(validation_alias="ANTHROPIC_API_KEY")
+    api_key: SecretStr | None = None
 
-    @field_validator("anthropic_api_key")
-    @classmethod
-    def validate_api_key(cls, value: SecretStr) -> SecretStr:
-        # TODO: validate the API key (empty, placeholder, wrong prefix).
-        # Raise ValueError without including the key in the message.
-        return value
+    @property
+    def endpoint(self) -> str | None:
+        """Where to send requests. None means the provider SDK's default."""
+        return self.base_url or DEFAULT_BASE_URLS.get(self.provider)
+
+    @model_validator(mode="after")
+    def check_api_key(self) -> Self:
+        # TODO: require an API key only when the backend needs one, and reject
+        # blank keys. Raise ValueError without including the key in the message.
+        return self
 
 
 @lru_cache

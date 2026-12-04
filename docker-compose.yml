@@ -4,6 +4,9 @@ services:
     env_file:
       - path: .env
         required: false
+    extra_hosts:
+      # Lets the container reach Ollama/MLX running on your machine
+      - "host.docker.internal:host-gateway"
     ports:
       # Bind to localhost only, so the API isn't reachable from your network
       - "127.0.0.1:8000:8000"

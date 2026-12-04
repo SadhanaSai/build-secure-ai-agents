@@ -40,7 +40,7 @@ You build a **SecureLab Agent**: an agentic AI system that takes a natural langu
 **Stack**
 
 - LangGraph for agent orchestration and state management
-- Claude API (claude-sonnet) as the LLM backbone
+- Any LLM backbone: Claude API, OpenAI-compatible APIs, or local models via Ollama or MLX (no API key needed)
 - FastAPI for the agent HTTP interface
 - PostgreSQL for memory and audit logging
 - Prometheus + Grafana for observability
@@ -65,7 +65,7 @@ Goal: a working, deployable SecureLab Agent with tool use, memory, and an API la
 | --- | --- |
 | 1-2 | Repo scaffold: folder structure, Makefile, Docker Compose, CI workflow |
 | 3-4 | LangGraph agent skeleton: planner + executor nodes, state schema |
-| 5-6 | Claude API integration: prompt templates, response parsing |
+| 5-6 | LLM integration (Claude, OpenAI-compatible, Ollama, MLX): prompt templates, response parsing |
 | 7-8 | Tool 1: Semgrep scanner node (secrets and SAST) |
 | 9-10 | Tool 2: Trivy scanner node (container and dependency CVEs) |
 | 11-12 | PostgreSQL memory node: store findings, retrieve past context |
@@ -253,7 +253,7 @@ make up   # spins up agent, API, PostgreSQL, Prometheus, Grafana
 **Local development (no Docker):**
 
 ```bash
-cp .env.example .env   # then fill in ANTHROPIC_API_KEY
+cp .env.example .env   # then pick a backend: Ollama, MLX, Claude, or OpenAI
 make install           # create .venv and install dependencies (Python 3.12)
 make test              # run the test suite
 make lint              # ruff lint + format check
