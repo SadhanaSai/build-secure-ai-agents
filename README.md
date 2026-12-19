@@ -98,7 +98,7 @@ CI runs `make lint` and `make test` on every push to `main` and on every pull re
 .
 ├── agent/
 │   ├── config.py          # Settings loaded from the environment
-│   ├── nodes.py           # Agent graph nodes (planner)
+│   ├── nodes.py           # Agent graph nodes (planner, executor)
 │   └── state.py           # Agent state schema
 ├── api/
 │   └── main.py            # FastAPI application
