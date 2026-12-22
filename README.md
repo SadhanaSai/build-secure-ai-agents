@@ -6,10 +6,11 @@
 
 SecureLab Agent is an AI agent service for security tasks, built with security controls treated as a core part of the design.
 
-> **Status:** early development. The service currently exposes a health check endpoint and a configuration layer for selecting an LLM backend.
+> **Status:** early development. The agent runs end to end with placeholder planning and execution steps; it does not call an LLM or security tools.
 
 ## Features
 
+- **Agent graph** built with LangGraph. A planner breaks a task into steps, an executor runs them one at a time, and a router ends the run once every step has a result.
 - **HTTP API** built on FastAPI, with a `/health` endpoint for liveness checks.
 - **Backend-agnostic configuration** for the Claude API, OpenAI and OpenAI-compatible servers, Ollama, and MLX on Apple Silicon. Local backends need no API key.
 - **Secret handling** through environment variables, with API keys held in `SecretStr` so they are masked in logs and tracebacks.
@@ -37,7 +38,15 @@ make install
 
 ## Usage
 
-### Run locally
+### Run the agent
+
+```bash
+.venv/bin/python -m agent.graph "check this Dockerfile"
+# Done: Analyze the request: check this Dockerfile
+# Done: Summarize the findings
+```
+
+### Run the API locally
 
 ```bash
 make run
@@ -98,11 +107,13 @@ CI runs `make lint` and `make test` on every push to `main` and on every pull re
 .
 ├── agent/
 │   ├── config.py          # Settings loaded from the environment
+│   ├── graph.py           # Agent graph and router
 │   ├── nodes.py           # Agent graph nodes (planner, executor)
 │   └── state.py           # Agent state schema
 ├── api/
 │   └── main.py            # FastAPI application
 ├── tests/
+│   ├── test_graph.py      # Graph and router tests
 │   ├── test_health.py     # API tests
 │   └── test_nodes.py      # Node tests
 ├── .github/workflows/
