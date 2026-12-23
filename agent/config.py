@@ -28,6 +28,9 @@ class Settings(BaseSettings):
         env_prefix="SECURELAB_",
         env_file=".env",
         extra="ignore",
+        # Validation errors echo raw input, including the API key, before it
+        # becomes a SecretStr. Hide input so errors never leak secrets.
+        hide_input_in_errors=True,
     )
 
     env: Literal["dev", "test", "prod"] = "dev"
