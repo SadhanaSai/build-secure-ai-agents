@@ -13,7 +13,7 @@ SecureLab Agent is an AI agent service for security tasks, built with security c
 - **Agent graph** built with LangGraph. A planner breaks a task into steps, an executor runs them one at a time, and a router ends the run once every step has a result.
 - **HTTP API** built on FastAPI, with a `/health` endpoint for liveness checks.
 - **Backend-agnostic configuration** for the Claude API, OpenAI and OpenAI-compatible servers, Ollama, and MLX on Apple Silicon. Local backends need no API key.
-- **Secret handling** through environment variables, with API keys held in `SecretStr` so they are masked in logs and tracebacks.
+- **Secret handling** through environment variables, with API keys held in `SecretStr` so they are masked in logs and tracebacks, and raw input hidden from validation errors.
 - **Container image** that runs as a non-root user, with secrets and local files excluded from the build.
 - **Docker Compose** setup that binds the API to localhost only and includes a health check.
 - **Continuous integration** on GitHub Actions with read-only token permissions.
